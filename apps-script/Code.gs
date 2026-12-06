@@ -9,6 +9,9 @@
  */
 
 var SHEET_NAME = 'Submissions';
+// Set to true to accept submissions again. While false, every POST is refused
+// and nothing is written to the sheet.
+var VOTING_OPEN = false;
 var MAX_PICKS = 10;
 var HEADERS = ['Submitted at', 'Email', 'Times submitted']
   .concat(range(MAX_PICKS).map(function (i) { return '#' + (i + 1); }))
@@ -18,6 +21,7 @@ function doPost(e) {
   var lock = LockService.getScriptLock();
   try {
     lock.waitLock(10000);
+    if (!VOTING_OPEN) return json({ ok: false, error: 'voting closed' });
     var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
 
     var email = clean(body.email, 254).toLowerCase();
