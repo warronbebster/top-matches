@@ -5,6 +5,7 @@
   const STORAGE_KEY = "top-matches-2026";
   const ORDER_KEY = "top-matches-2026-order";
   const CONFIG = window.TOP_MATCHES_CONFIG || {};
+  const VOTING_OPEN = CONFIG.votingOpen !== false;
 
   const $ = (id) => document.getElementById(id);
   const els = {
@@ -226,7 +227,7 @@
     $("clear-btn").hidden = readOnly || !v.picks.length;
     els.picksEmpty.hidden = v.picks.length > 0;
     $("share-btn").hidden = readOnly;
-    els.submitForm.hidden = readOnly;
+    els.submitForm.hidden = readOnly || !VOTING_OPEN;
     els.submitBtn.disabled = !v.picks.length;
     els.submitBtn.textContent = state.submitted ? "Resubmit" : "Submit";
 
@@ -571,6 +572,7 @@
 
   els.submitForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (!VOTING_OPEN) return showToast("Voting has closed.", { error: true });
     if (!state.picks.length) return showToast("Pick some matches first.", { error: true });
     if (!CONFIG.submitUrl) {
       return showToast("Submissions aren\u2019t switched on yet.", { error: true, sticky: true });
@@ -630,12 +632,12 @@
     render();
   });
 
-  // "X days left to vote", counting down to the start of Dec 2 in the viewer's time zone.
+  // Voting closed at the start of Dec 2. The note stays under My top 10 so
+  // visitors know why there's no Submit button.
   function renderCountdown() {
     const el = $("countdown");
-    const days = Math.ceil((new Date(2026, 11, 2) - new Date()) / 86400000);
-    el.textContent = days > 1 ? `${days} days left to vote` : days === 1 ? "1 day left to vote" : "Voting has closed";
-    el.hidden = false;
+    el.textContent = "Voting has closed";
+    el.hidden = VOTING_OPEN;
   }
 
   renderCountdown();
